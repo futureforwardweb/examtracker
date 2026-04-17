@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WACE Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #060818;
+  --indigo: #0d1235;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.10);
+  --glass-hover: rgba(255,255,255,0.07);
+  --text: #eef0ff;
+  --muted: rgba(238,240,255,0.45);
+  --dim: rgba(238,240,255,0.22);
+
+  --english:    #c084fc;
+  --literature: #34d399;
+  --psychology: #fb7185;
+  --biology:    #38bdf8;
+  --apps:       #fbbf24;
+  --health:     #a3e635;
+
+  --red:   #ff3b5c;
+  --amber: #ff9f1c;
+  --yellow:#f7d070;
+  --green: #00f5a0;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Deep background mesh ── */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.bg-mesh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 10%, rgba(99,60,180,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(30,80,200,0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(15,30,100,0.50) 0%, transparent 70%);
+}
+.bg-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 8%,  rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 45%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 55%, rgba(255,255,255,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 75%, rgba(255,255,255,0.3) 0%, transparent 100%);
+}
+
+/* Floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: orbFloat 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.o1 { width:500px;height:500px; background:rgba(120,60,220,0.25); top:-150px;left:-100px; animation-delay:0s; }
+.o2 { width:400px;height:400px; background:rgba(30,90,220,0.22);  bottom:-100px;right:-80px; animation-delay:-6s; }
+.o3 { width:300px;height:300px; background:rgba(200,50,120,0.15); top:40%;right:15%; animation-delay:-12s; }
+.o4 { width:250px;height:250px; background:rgba(50,180,200,0.12); bottom:20%;left:20%; animation-delay:-9s; }
+
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  100% { transform: translate(25px,20px) scale(1.08); }
+}
+
+/* ── Layout ── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 6rem;
+}
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.header-left { display: flex; flex-direction: column; gap: 0.4rem; }
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text);
+  text-shadow: 0 0 60px rgba(160,120,255,0.4);
+}
+h1 span {
+  background: linear-gradient(135deg, #c084fc 0%, #60a5fa 50%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.clock-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 100px;
+  padding: 0.6rem 1.25rem;
+}
+.clock-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.clock-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── Summary strip ── */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--glass-border);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.s-cell {
+  background: var(--glass);
+  padding: 1.4rem 1.5rem;
+}
+.s-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 0.45rem;
+}
+.s-val {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.s-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* ── Next exam banner ── */
+.next-banner {
+  display: none;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 18px;
+  padding: 1.1rem 1.75rem;
+  margin-bottom: 1.75rem;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.pulse-ring {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 0 rgba(255,59,92,0.5);
+  animation: pulseRing 2.2s ease-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0 rgba(255,59,92,0.6); }
+  70%  { box-shadow: 0 0 0 12px rgba(255,59,92,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,59,92,0); }
+}
+.nb-label { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; }
+.nb-name  { font-size:1.05rem; font-weight:600; margin-top:2px; }
+.nb-right { margin-left:auto; display:flex; align-items:baseline; gap:6px; }
+.nb-days  { font-size:2.2rem; font-weight:800; letter-spacing:-0.04em; line-height:1; }
+.nb-unit  { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+
+/* ── Card grid ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.125rem;
+}
+
+/* ── Glass card ── */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-radius: 24px;
+  padding: 2rem 2rem 1.75rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  animation: cardIn 0.6s cubic-bezier(0.2,0,0,1) both;
+}
+.card:nth-child(1){animation-delay:.05s}
+.card:nth-child(2){animation-delay:.10s}
+.card:nth-child(3){animation-delay:.15s}
+.card:nth-child(4){animation-delay:.20s}
+.card:nth-child(5){animation-delay:.25s}
+.card:nth-child(6){animation-delay:.30s}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(24px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.card:hover {
+  border-color: var(--accent-30);
+  transform: translateY(-3px);
+  box-shadow: 0 20px 60px -20px var(--accent-shadow);
+}
+
+/* Top accent line */
+.card::before {
+  content:'';
+  position:absolute;
+  top:0;left:20px;right:20px;
+  height:1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  border-radius:0;
+}
+/* Inner glow */
+.card-inner-glow {
+  position:absolute;
+  top:-80px; right:-80px;
+  width:220px; height:220px;
+  border-radius:50%;
+  background: var(--accent);
+  opacity:0.07;
+  filter: blur(50px);
+  pointer-events:none;
+  transition: opacity 0.3s;
+}
+.card:hover .card-inner-glow { opacity: 0.13; }
+
+/* Card top row */
+.card-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom: 1.75rem;
+}
+.sub-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--accent-glow);
+  letter-spacing:-0.01em;
+}
+.sub-code {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  color: var(--dim);
+  margin-top:3px;
+  letter-spacing:0.08em;
+}
+
+/* Badge */
+.badge {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  font-weight:500;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding: 4px 10px;
+  border-radius:100px;
+  border: 1px solid;
+  white-space:nowrap;
+}
+.badge.urgent     { color:#ff6b7a; background:rgba(255,59,92,0.12); border-color:rgba(255,59,92,0.35); }
+.badge.high       { color:#ffb347; background:rgba(255,159,28,0.12); border-color:rgba(255,159,28,0.35); }
+.badge.moderate   { color:#f7d070; background:rgba(247,208,112,0.12); border-color:rgba(247,208,112,0.35); }
+.badge.comfortable{ color:#00f5a0; background:rgba(0,245,160,0.10); border-color:rgba(0,245,160,0.30); }
+.badge.none       { color:var(--dim); background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.08); }
+
+/* Date input */
+.date-wrap { margin-bottom: 1.5rem; }
+.date-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--dim);
+  display:block;
+  margin-bottom:0.45rem;
+}
+input[type="date"] {
+  width:100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius:12px;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  padding:0.65rem 1rem;
+  outline:none;
+  color-scheme:dark;
+  transition: border-color 0.2s, background 0.2s;
+}
+input[type="date"]:focus {
+  border-color: var(--accent);
+  background: rgba(255,255,255,0.07);
+  box-shadow: 0 0 0 3px var(--accent-10);
+}
+
+/* BIG countdown */
+.countdown-num {
+  font-size: clamp(5rem, 12vw, 7.5rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  color: var(--accent);
+  text-shadow:
+    0 0 30px var(--accent-glow),
+    0 0 80px var(--accent-glow2);
+  transition: text-shadow 0.3s;
+  display: inline-block;
+}
+.card:hover .countdown-num {
+  text-shadow:
+    0 0 40px var(--accent-glow),
+    0 0 100px var(--accent-glow2),
+    0 0 160px var(--accent-glow3);
+}
+.countdown-unit {
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  color:var(--muted);
+  display:block;
+  margin-top:0.5rem;
+  letter-spacing:0.06em;
+}
+.exam-date-str {
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  color:var(--dim);
+  margin-top:0.5rem;
+  margin-bottom:1.5rem;
+}
+
+/* Arc progress */
+.arc-wrap {
+  display:flex;
+  align-items:center;
+  gap:1.25rem;
+  margin-bottom:1.5rem;
+}
+.arc-svg { flex-shrink:0; }
+.arc-bg   { fill:none; stroke:rgba(255,255,255,0.07); stroke-linecap:round; }
+.arc-fill { fill:none; stroke:var(--accent); stroke-linecap:round; transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1); filter: drop-shadow(0 0 4px var(--accent)); }
+
+.study-info { flex:1; min-width:0; }
+.si-label {
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin-bottom:0.3rem;
+}
+.si-hours {
+  font-size:1.6rem;
+  font-weight:700;
+  letter-spacing:-0.03em;
+  line-height:1;
+}
+.si-unit {
+  font-size:13px;
+  font-weight:400;
+  color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+}
+.si-note {
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  color:var(--dim);
+  margin-top:0.25rem;
+}
+
+/* No date placeholder */
+.no-date-ph {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:2rem 0 1rem;
+  gap:0.6rem;
+}
+.nd-circle {
+  width:52px;height:52px;
+  border-radius:50%;
+  border: 1px dashed rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+}
+.nd-text {
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--dim);
+  text-align:center;
+  line-height:1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:3px;}
+
+@media(max-width:680px){
+  .summary-strip{grid-template-columns:1fr 1fr;}
+  h1{font-size:2.2rem;}
+}
+@media(max-width:400px){
+  .summary-strip{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="bg-mesh"></div>
+  <div class="bg-stars"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+</div>
+
+<div class="wrapper">
+
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">Perth · WA · WACE 2025</div>
+      <h1>Exam <span>Countdown</span></h1>
+    </div>
+    <div class="clock-pill">
+      <div class="clock-dot"></div>
+      <div class="clock-text" id="clock">loading...</div>
+    </div>
+  </header>
+
+  <div class="summary-strip">
+    <div class="s-cell">
+      <div class="s-label">Exams set</div>
+      <div class="s-val" id="s-set" style="font-size:2rem">0<span style="font-size:1rem;color:var(--dim);font-weight:400"> / 6</span></div>
+      <div class="s-sub">subjects configured</div>
+    </div>
+    <div class="s-cell">
+      <div class="s-label">Next exam</div>
+      <div class="s-val" id="s-next" style="font-size:1.1rem;padding-top:4px;font-weight:500">—</div>
+      <div class="s-sub" id="s-next-sub">no dates entered</div>
+    </div>
+    <div class="s-cell">
+      <div class="s-label">Daily study load</div>
+      <div class="s-val" id="s-load">0<span style="font-size:1rem;color:var(--dim);font-weight:400"> hrs</span></div>
+      <div class="s-sub">combined across all subjects</div>
+    </div>
+    <div class="s-cell">
+      <div class="s-label">Overall status</div>
+      <div class="s-val" id="s-status" style="font-size:1.1rem;padding-top:4px;font-weight:600">—</div>
+      <div class="s-sub" id="s-status-sub">add dates to begin</div>
+    </div>
+  </div>
+
+  <div class="next-banner" id="nb">
+    <div class="pulse-ring"></div>
+    <div>
+      <div class="nb-label">Next exam</div>
+      <div class="nb-name" id="nb-name">—</div>
+    </div>
+    <div class="nb-right">
+      <div class="nb-days" id="nb-days">—</div>
+      <div class="nb-unit">days away</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+</div>
+
+<script>
+const SUBJECTS = [
+  { key:'eng', name:'English',       code:'ENGLISH ATAR',       accent:'#c084fc', glow:'rgba(192,132,252,0.35)', glow2:'rgba(192,132,252,0.15)', glow3:'rgba(192,132,252,0.06)', a10:'rgba(192,132,252,0.10)', a30:'rgba(192,132,252,0.30)', shadow:'rgba(192,132,252,0.25)' },
+  { key:'lit', name:'Literature',    code:'LITERATURE ATAR',    accent:'#34d399', glow:'rgba(52,211,153,0.35)',  glow2:'rgba(52,211,153,0.15)',  glow3:'rgba(52,211,153,0.06)',  a10:'rgba(52,211,153,0.10)',  a30:'rgba(52,211,153,0.30)',  shadow:'rgba(52,211,153,0.25)' },
+  { key:'psy', name:'Psychology',    code:'PSYCHOLOGY ATAR',    accent:'#fb7185', glow:'rgba(251,113,133,0.35)', glow2:'rgba(251,113,133,0.15)', glow3:'rgba(251,113,133,0.06)', a10:'rgba(251,113,133,0.10)', a30:'rgba(251,113,133,0.30)', shadow:'rgba(251,113,133,0.25)' },
+  { key:'bio', name:'Human Biology', code:'HUMAN BIO ATAR',     accent:'#38bdf8', glow:'rgba(56,189,248,0.35)',  glow2:'rgba(56,189,248,0.15)',  glow3:'rgba(56,189,248,0.06)',  a10:'rgba(56,189,248,0.10)',  a30:'rgba(56,189,248,0.30)',  shadow:'rgba(56,189,248,0.25)' },
+  { key:'app', name:'Applications',  code:'APPLICATIONS ATAR',  accent:'#fbbf24', glow:'rgba(251,191,36,0.35)',  glow2:'rgba(251,191,36,0.15)',  glow3:'rgba(251,191,36,0.06)',  a10:'rgba(251,191,36,0.10)',  a30:'rgba(251,191,36,0.30)',  shadow:'rgba(251,191,36,0.25)' },
+  { key:'hlt', name:'Health Studies',code:'HEALTH STUDIES ATAR',accent:'#a3e635', glow:'rgba(163,230,53,0.30)',  glow2:'rgba(163,230,53,0.12)',  glow3:'rgba(163,230,53,0.05)',  a10:'rgba(163,230,53,0.10)',  a30:'rgba(163,230,53,0.30)',  shadow:'rgba(163,230,53,0.22)' },
+];
+
+const stored = {};
+
+function getDays(d){ if(!d) return null; const n=new Date(); n.setHours(0,0,0,0); return Math.ceil((new Date(d+'T00:00:00')-n)/86400000); }
+
+function urgency(days){
+  if(days===null) return null;
+  if(days<=0)  return{cls:'urgent',     label:'Today!',  color:'#ff6b7a'};
+  if(days<=7)  return{cls:'urgent',     label:'Critical',color:'#ff6b7a'};
+  if(days<=14) return{cls:'high',       label:'High',    color:'#ffb347'};
+  if(days<=30) return{cls:'moderate',   label:'Moderate',color:'#f7d070'};
+  return            {cls:'comfortable', label:'On track',color:'#00f5a0'};
+}
+
+function studyHrs(days){
+  if(!days||days<=0) return 0;
+  if(days<=3)  return 4;
+  if(days<=7)  return 3;
+  if(days<=14) return 2.5;
+  if(days<=21) return 2;
+  if(days<=30) return 1.5;
+  return 1;
+}
+
+function fmtDate(d){
+  if(!d) return '';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+}
+
+/* Arc SVG — semicircle style */
+function arcSVG(pct, accent){
+  const r=28, cx=36, cy=36, sw=4;
+  const circ = 2*Math.PI*r;
+  const half = circ/2; /* just half circle */
+  const dash = half;
+  const offset = half - (pct/100)*half;
+  return `<svg class="arc-svg" width="72" height="44" viewBox="0 0 72 72">
+    <path d="M 8 64 A 28 28 0 0 1 64 64" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="${sw}" stroke-linecap="round"/>
+    <path d="M 8 64 A 28 28 0 0 1 64 64" fill="none" stroke="${accent}" stroke-width="${sw}" stroke-linecap="round"
+      stroke-dasharray="${dash}" stroke-dashoffset="${offset}"
+      style="filter:drop-shadow(0 0 4px ${accent});transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)"/>
+  </svg>`;
+}
+
+function buildCard(sub){
+  const d=stored[sub.key]||'';
+  const days=getDays(d);
+  const urg=urgency(days);
+  const hrs=studyHrs(days);
+  const pct = days===null ? 0 : Math.min(100,Math.max(2,((90-(days<=0?0:days))/90)*100));
+
+  const badge = urg
+    ? `<span class="badge ${urg.cls}">${urg.label}</span>`
+    : `<span class="badge none">No date</span>`;
+
+  const body = days!==null ? `
+    <div>
+      <div class="countdown-num">${days<=0?'0':days}</div>
+      <span class="countdown-unit">${days===1?'day':'days'} remaining</span>
+      <div class="exam-date-str">${fmtDate(d)}</div>
+    </div>
+    <div class="arc-wrap">
+      ${arcSVG(pct, sub.accent)}
+      <div class="study-info">
+        <div class="si-label">Suggested study</div>
+        <div class="si-hours">${hrs}<span class="si-unit"> hrs/day</span></div>
+        <div class="si-note">${days<=7?'focus exclusively':'balanced with other subjects'}</div>
+      </div>
+    </div>
+  ` : `
+    <div class="no-date-ph">
+      <div class="nd-circle">📅</div>
+      <div class="nd-text">Pick your exam date<br>to start the countdown</div>
+    </div>
+  `;
+
+  return `<div class="card" style="
+    --accent:${sub.accent};
+    --accent-glow:${sub.glow};
+    --accent-glow2:${sub.glow2};
+    --accent-glow3:${sub.glow3};
+    --accent-10:${sub.a10};
+    --accent-30:${sub.a30};
+    --accent-shadow:${sub.shadow};
+  ">
+    <div class="card-inner-glow"></div>
+    <div class="card-top">
+      <div>
+        <div class="sub-name">${sub.name}</div>
+        <div class="sub-code">${sub.code}</div>
+      </div>
+      ${badge}
+    </div>
+    <div class="date-wrap">
+      <label class="date-label" for="d-${sub.key}">Exam date</label>
+      <input type="date" id="d-${sub.key}" value="${d}" oninput="change('${sub.key}',this.value)">
+    </div>
+    ${body}
+  </div>`;
+}
+
+function change(key,val){ stored[key]=val; render(); }
+
+function render(){
+  document.getElementById('grid').innerHTML = SUBJECTS.map(buildCard).join('');
+  updateSummary();
+}
+
+function updateSummary(){
+  const set = SUBJECTS.filter(s=>stored[s.key]).length;
+  document.getElementById('s-set').innerHTML = `${set}<span style="font-size:1rem;color:var(--dim);font-weight:400"> / 6</span>`;
+
+  const active = SUBJECTS.map(s=>({s,days:getDays(stored[s.key])}))
+    .filter(x=>x.days!==null&&x.days>=0)
+    .sort((a,b)=>a.days-b.days);
+
+  const nb = document.getElementById('nb');
+  if(active.length){
+    const nxt=active[0];
+    document.getElementById('s-next').textContent=nxt.s.name;
+    document.getElementById('s-next').style.color=nxt.s.accent;
+    document.getElementById('s-next-sub').textContent=`${nxt.days} day${nxt.days!==1?'s':''} away`;
+    nb.style.display='flex';
+    document.getElementById('nb-name').textContent=nxt.s.name;
+    document.getElementById('nb-name').style.color=nxt.s.accent;
+    document.getElementById('nb-days').textContent=nxt.days;
+    document.getElementById('nb-days').style.color=nxt.s.accent;
+  } else {
+    document.getElementById('s-next').textContent='—';
+    document.getElementById('s-next').style.color='';
+    document.getElementById('s-next-sub').textContent='no dates entered';
+    nb.style.display='none';
+  }
+
+  const total = SUBJECTS.reduce((s,sub)=>s+studyHrs(getDays(stored[sub.key])),0);
+  document.getElementById('s-load').innerHTML = `${total%1===0?total:total.toFixed(1)}<span style="font-size:1rem;color:var(--dim);font-weight:400"> hrs</span>`;
+
+  const crit=active.filter(x=>x.days<=7).length;
+  const hi=active.filter(x=>x.days<=14&&x.days>7).length;
+  const el=document.getElementById('s-status'), sub=document.getElementById('s-status-sub');
+  if(!active.length){ el.textContent='—'; el.style.color=''; sub.textContent='add dates to begin'; }
+  else if(crit){ el.textContent='Critical'; el.style.color='#ff6b7a'; sub.textContent=`${crit} exam${crit>1?'s':''} within 7 days`; }
+  else if(hi){ el.textContent='High load'; el.style.color='#ffb347'; sub.textContent=`${hi} exam${hi>1?'s':''} this fortnight`; }
+  else { el.textContent='On track'; el.style.color='#00f5a0'; sub.textContent='keep the momentum'; }
+}
+
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent =
+    n.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})
+    +' · '+n.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+}
+tick(); setInterval(tick,1000);
+setInterval(render,60000);
+render();
+</script>
+</body>
+</html>
